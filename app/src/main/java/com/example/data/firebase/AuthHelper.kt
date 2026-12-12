@@ -60,12 +60,11 @@ fun attemptAutoSignIn(
         onUnauthenticated()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onUnauthenticated()
-        return
-    }
+    val clientId = context.getString(R.string.default_web_client_id).takeIf { it.isNotBlank() }
+        ?: run {
+            onUnauthenticated()
+            return
+        }
     val googleIdOption = GetGoogleIdOption.Builder()
         .setFilterByAuthorizedAccounts(true)
         .setServerClientId(clientId)
@@ -105,12 +104,11 @@ fun onGoogleSignInClicked(
         onAuthError("Tidak dapat membuka dialog masuk Google tanpa Activity.")
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onAuthError("Konfigurasi Google Sign-In tidak ditemukan.")
-        return
-    }
+    val clientId = context.getString(R.string.default_web_client_id).takeIf { it.isNotBlank() }
+        ?: run {
+            onAuthError("Konfigurasi Google Sign-In belum tersedia. Tambahkan app/google-services.json dari proyek Firebase.")
+            return
+        }
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
     val request = GetCredentialRequest.Builder()
         .addCredentialOption(signInOption)
