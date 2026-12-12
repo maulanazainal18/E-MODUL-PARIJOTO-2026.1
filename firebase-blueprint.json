@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing role (teacher or student) and display name. Clients must submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "role": { "type": "string", "enum": ["teacher", "student"], "description": "Immutable role selected on first sign-in." },
+        "photoUrl": { "type": "string", "description": "Optional Google profile photo URL." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "ClassCodeIndex": {
+      "title": "ClassCodeIndex",
+      "description": "Lookup document mapping a 6-character class code to a classroom ID.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "className": { "type": "string" },
+        "subject": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "teacherId", "teacherName", "className", "subject", "createdAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Online classroom owned by a teacher with enrolled student IDs and item indexes.",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "className": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "classCode": { "type": "string" },
+        "studentIds": { "type": "array" },
+        "itemIds": { "type": "array" },
+        "announcementIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherId", "teacherName", "className", "subject", "classCode", "studentIds", "itemIds", "announcementIds", "createdAt", "updatedAt"]
+    },
+    "ClassroomMember": {
+      "title": "ClassroomMember",
+      "description": "Enrolled student membership record inside a classroom.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "teacherId", "studentName", "joinedAt"]
+    },
+    "LearningItem": {
+      "title": "LearningItem",
+      "description": "Module item inside a classroom: reading material, auto-graded quiz, or assignment.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "studentIds": { "type": "array" },
+        "itemType": { "type": "string", "enum": ["reading", "quiz", "assignment"] },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "contentBody": { "type": "string" },
+        "estimatedMinutes": { "type": "integer" },
+        "questions": { "type": "array" },
+        "instructions": { "type": "string" },
+        "dueLabel": { "type": "string" },
+        "maxScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "teacherId", "studentIds", "itemType", "title", "summary", "orderIndex", "createdAt", "updatedAt"]
+    },
+    "StudentSubmission": {
+      "title": "StudentSubmission",
+      "description": "Student progress, quiz score, or assignment submission & teacher grade.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "itemId": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["reading", "quiz", "assignment"] },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "status": { "type": "string", "enum": ["completed", "submitted", "graded"] },
+        "score": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "selectedAnswers": { "type": "array" },
+        "submissionText": { "type": "string" },
+        "submissionLink": { "type": "string" },
+        "teacherFeedback": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "itemId", "itemType", "studentId", "studentName", "teacherId", "status", "score", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Teacher announcement with bounded Q&A replies from teacher and students.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "studentIds": { "type": "array" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "qaReplies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "teacherId", "authorName", "studentIds", "title", "body", "qaReplies", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile with role binding."
+    },
+    "/classCodes/{code}": {
+      "schema": { "$ref": "#/entities/ClassCodeIndex" },
+      "description": "Exact-lookup index for 6-character class join codes."
+    },
+    "/classrooms/{classId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Classrooms created by teachers and joined by students."
+    },
+    "/classrooms/{classId}/members/{studentUid}": {
+      "schema": { "$ref": "#/entities/ClassroomMember" },
+      "description": "Enrolled student directory within each classroom."
+    },
+    "/classrooms/{classId}/learningItems/{itemId}": {
+      "schema": { "$ref": "#/entities/LearningItem" },
+      "description": "Modules, quizzes, and assignments in a classroom."
+    },
+    "/classrooms/{classId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/StudentSubmission" },
+      "description": "Reading completions, quiz attempts, and assignment submissions/grades."
+    },
+    "/classrooms/{classId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Class announcements and teacher-student Q&A replies."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ModulKelas",
+  "description": "Aplikasi pembelajaran daring yang menghubungkan guru dan siswa melalui Google Sign-In dan kode kelas, dilengkapi modul bacaan, kuis otomatis, tugas, pengumuman, dan dasbor nilai real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
